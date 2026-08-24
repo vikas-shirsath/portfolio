@@ -10,6 +10,9 @@ button { font: inherit; }
 a { color: inherit; }
 .page-shell { width: min(100% - 40px, 550px); margin: 0 auto; padding: 52px 0 32px; }
 .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 29px; color: var(--faint); font: 10px/1 'DM Mono', monospace; text-transform: uppercase; letter-spacing: .08em; }
+.top-actions { display: flex; align-items: center; gap: 7px; }
+.resume-button { padding: 7px 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--ink); font: 10px/1 'DM Mono', monospace; text-decoration: none; text-transform: lowercase; letter-spacing: 0; transition: background-color .2s ease, border-color .2s ease; }
+.resume-button:hover { background: var(--tab-active); }
 .theme-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; cursor: pointer; border: 1px solid var(--line); border-radius: 4px; color: var(--ink); background: transparent; font: 10px/1 'DM Mono', monospace; text-transform: lowercase; letter-spacing: 0; transition: background-color .2s ease, border-color .2s ease; }
 .theme-toggle:hover { background: var(--tab-active); }
 .theme-toggle span { font-size: 14px; line-height: .65; }

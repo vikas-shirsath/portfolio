@@ -3,7 +3,7 @@ import { Intro } from './components/Intro'
 import { ProjectCard } from './components/ProjectCard'
 import { ProjectDialog } from './components/ProjectDialog'
 import { SiteFooter } from './components/SiteFooter'
-import { experience, projects, skills, type Project } from './data/portfolio'
+import { experience, projects, resume, skills, type Project } from './data/portfolio'
 
 type Section = 'Projects' | 'Experience' | 'Skills'
 
@@ -26,10 +26,13 @@ function App() {
     <main className="page-shell" id="main-content">
       <div className="top-bar">
         <span className="top-bar-label">Portfolio / 2026</span>
-        <button className="theme-toggle" type="button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
-          <span aria-hidden="true">{theme === 'light' ? '◐' : '☼'}</span>
-          {theme === 'light' ? 'dark' : 'light'}
-        </button>
+        <div className="top-actions">
+          <a className="resume-button" href={resume} download="Vikas-Shirsath-Resume.pdf">resume ↓</a>
+          <button className="theme-toggle" type="button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
+            <span aria-hidden="true">{theme === 'light' ? '◐' : '☼'}</span>
+            {theme === 'light' ? 'dark' : 'light'}
+          </button>
+        </div>
       </div>
       <Intro />
 
