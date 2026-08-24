@@ -4,7 +4,6 @@ import ripisImageOne from '../../project_info/RIPIS_image1.png'
 import ripisImageTwo from '../../project_info/RIPIS_image2.png'
 import secureChatImageOne from '../../project_info/SecureChat_image1.png'
 import secureChatImageTwo from '../../project_info/SecureChat_image2.png'
-import resumeUrl from '../../Vikas Shirsath.pdf'
 
 export type Project = {
   id: string
@@ -18,7 +17,7 @@ export type Project = {
   demo?: string
 }
 
-export const resume = resumeUrl
+export const resume = "https://drive.google.com/file/d/1HA1blqHx9tgZD5YHOlTeTDV20TaUMWTq/view?usp=sharing"
 
 export const projects: Project[] = [
   {

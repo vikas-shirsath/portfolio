@@ -33,13 +33,13 @@ function App() {
         </div>
 
         {activeSection === 'Projects' && (
-          <div className="project-list" role="tabpanel">
+          <div className="project-list section-panel" role="tabpanel" key="projects">
             {projects.map((project) => <ProjectCard key={project.id} project={project} onOpen={setSelectedProject} />)}
           </div>
         )}
 
         {activeSection === 'Experience' && (
-          <div className="editorial-list" role="tabpanel">
+          <div className="editorial-list section-panel" role="tabpanel" key="experience">
             {experience.map((item) => (
               <article key={item.role} className="experience-item">
                 <div><h2>{item.role}</h2><p className="muted">{item.organisation}</p></div>
@@ -56,7 +56,7 @@ function App() {
         )}
 
         {activeSection === 'Skills' && (
-          <dl className="skill-list" role="tabpanel">
+          <dl className="skill-list section-panel" role="tabpanel" key="skills">
             {skills.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
           </dl>
         )}

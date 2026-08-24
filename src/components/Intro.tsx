@@ -1,8 +1,10 @@
+import profileImage from '../assets/vikas-profile.jpeg'
+
 export function Intro() {
   return (
     <header className="intro">
       <div className="identity">
-        <div className="monogram" aria-hidden="true">VS</div>
+        <img className="profile-photo" src={profileImage} alt="Vikas Shirsath" />
         <div>
           <h1>Vikas Shirsath</h1>
           <p className="eyebrow">Full-stack developer & IT student</p>
