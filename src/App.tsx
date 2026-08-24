@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Intro } from './components/Intro'
 import { ProjectCard } from './components/ProjectCard'
 import { ProjectDialog } from './components/ProjectDialog'
@@ -10,10 +10,27 @@ type Section = 'Projects' | 'Experience' | 'Skills'
 function App() {
   const [activeSection, setActiveSection] = useState<Section>('Projects')
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    const savedTheme = window.localStorage.getItem('portfolio-theme')
+    if (savedTheme === 'dark' || savedTheme === 'light') return savedTheme
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  })
   const sections: Section[] = ['Projects', 'Experience', 'Skills']
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    window.localStorage.setItem('portfolio-theme', theme)
+  }, [theme])
 
   return (
     <main className="page-shell" id="main-content">
+      <div className="top-bar">
+        <span className="top-bar-label">Portfolio / 2026</span>
+        <button className="theme-toggle" type="button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
+          <span aria-hidden="true">{theme === 'light' ? '◐' : '☼'}</span>
+          {theme === 'light' ? 'dark' : 'light'}
+        </button>
+      </div>
       <Intro />
 
       <section className="content-section" aria-labelledby="section-tabs-label">
