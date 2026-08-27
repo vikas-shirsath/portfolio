@@ -25,7 +25,7 @@ export function SiteFooter() {
         <a href={resume} download="Vikas-Shirsath-Resume.pdf">resume</a>
         <a href="https://www.linkedin.com/in/vikas-shirsath-464453290" target="_blank" rel="noreferrer">linkedin</a>
         <a href="https://github.com/vikas-shirsath" target="_blank" rel="noreferrer">github</a>
-        <a href="https://leetcode.com" target="_blank" rel="noreferrer">leetcode</a>
+        <a href="https://leetcode.com/u/vikas-shirsath/" target="_blank" rel="noreferrer">leetcode</a>
       </nav>
     </footer>
   )
