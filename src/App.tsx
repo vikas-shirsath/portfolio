@@ -19,6 +19,7 @@ type Section = 'Intro' | 'Projects' | 'Experience' | 'Skills' | 'More projects'
 
 function App() {
   const [activeSection, setActiveSection] = useState<Section>('Intro')
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     const savedTheme = window.localStorage.getItem('portfolio-theme')
     if (savedTheme === 'dark' || savedTheme === 'light') return savedTheme
@@ -80,6 +81,7 @@ function App() {
       window.location.href = '/more-projects'
       return
     }
+    setMobileNavOpen(false)
     document.getElementById(`section-${section.toLowerCase()}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
@@ -247,18 +249,24 @@ function App() {
         <section className="project-page"><a className="back-link" href="/">← Back to portfolio</a><h2>Project not found</h2></section>
       ) : <>
       <div className="section-layout">
-          <nav className="tabs" aria-label="Jump to section">
-            {sections.map((section) => (
-              <button
-                key={section}
-                className={activeSection === section ? 'tab is-active' : 'tab'}
-                type="button"
-                aria-current={activeSection === section ? 'location' : undefined}
-                onClick={() => scrollToSection(section)}
-              >
-                {section}
-              </button>
-            ))}
+          <nav className={mobileNavOpen ? 'tabs mobile-open' : 'tabs'} aria-label="Jump to section">
+            <button className="mobile-menu-toggle" type="button" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(!mobileNavOpen)}>
+              <span className="burger-icon" aria-hidden="true"><i /><i /><i /></span>
+              <span>{activeSection}</span>
+            </button>
+            <div className="tab-links">
+              {sections.map((section) => (
+                <button
+                  key={section}
+                  className={activeSection === section ? 'tab is-active' : 'tab'}
+                  type="button"
+                  aria-current={activeSection === section ? 'location' : undefined}
+                  onClick={() => scrollToSection(section)}
+                >
+                  {section}
+                </button>
+              ))}
+            </div>
           </nav>
 
           <div className="section-content">
