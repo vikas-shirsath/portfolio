@@ -3,8 +3,18 @@ import { Intro } from './components/Intro'
 import { ProjectCard } from './components/ProjectCard'
 import { SiteFooter } from './components/SiteFooter'
 import { experience, projects, resume, skills } from './data/portfolio'
+import waterQualityImage from './assets/water-quality-project.png'
+import waterQualityArchitecture from './assets/water-quality-architecture.png'
+import senateImage from '../project_info/RIPIS_image1.png'
+import senateImageTwo from '../project_info/RIPIS_image2.png'
+import remotefsTerminalOne from './assets/remotefs-terminal-1.png'
+import remotefsTerminalTwo from './assets/remotefs-terminal-2.png'
+import remotefsTerminalThree from './assets/remotefs-terminal-3.png'
+import remotefsSequence from './assets/remotefs-sequence.png'
+import dnsDashboard from './assets/dns-shield-dashboard.png'
+import dnsSettings from './assets/dns-shield-settings.png'
 
-type Section = 'Intro' | 'Projects' | 'Experience' | 'Skills'
+type Section = 'Intro' | 'Projects' | 'Experience' | 'Skills' | 'More projects'
 
 function App() {
   const [activeSection, setActiveSection] = useState<Section>('Intro')
@@ -13,10 +23,16 @@ function App() {
     if (savedTheme === 'dark' || savedTheme === 'light') return savedTheme
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   })
-  const sections: Section[] = ['Intro', 'Projects', 'Experience', 'Skills']
+  const sections: Section[] = ['Intro', 'Projects', 'Experience', 'Skills', 'More projects']
   const projectId = window.location.pathname.split('/').filter(Boolean)[1]
   const selectedProject = projects.find((project) => project.id === projectId)
   const isExperiencePage = window.location.pathname === '/experience/webmasters-team-lead'
+  const isMoreProjects = window.location.pathname === '/more-projects'
+  const isWaterQualityPage = window.location.pathname === '/projects/water-quality-monitor'
+  const isGandivaPage = window.location.pathname === '/projects/gandiva'
+  const isSenatePage = window.location.pathname === '/projects/senate-bot'
+  const isRemoteFsPage = window.location.pathname === '/projects/remotefs'
+  const isDnsPage = window.location.pathname === '/projects/dns-spoofing-detector'
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -26,9 +42,9 @@ function App() {
   useEffect(() => {
     if (selectedProject) return
     const updateActiveSection = () => {
-      const panels = sections
+      const panels = (sections.filter((section) => section !== 'More projects') as Exclude<Section, 'More projects'>[])
         .map((section) => ({ section, element: document.getElementById(`section-${section.toLowerCase()}`) }))
-        .filter((item): item is { section: Section; element: HTMLElement } => item.element !== null)
+        .filter((item): item is { section: Exclude<Section, 'More projects'>; element: HTMLElement } => item.element !== null)
       if (!panels.length) return
 
       const marker = window.innerHeight * 0.34
@@ -45,7 +61,24 @@ function App() {
     }
   }, [selectedProject, sections])
 
+  useEffect(() => {
+    const skillsPanel = document.querySelector('#section-skills .skill-list')
+    if (!skillsPanel) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        skillsPanel.classList.add('skills-visible')
+        observer.disconnect()
+      }
+    }, { threshold: 0.2 })
+    observer.observe(skillsPanel)
+    return () => observer.disconnect()
+  }, [isMoreProjects, isExperiencePage, isWaterQualityPage, isGandivaPage, isSenatePage, isRemoteFsPage])
+
   const scrollToSection = (section: Section) => {
+    if (section === 'More projects') {
+      window.location.href = '/more-projects'
+      return
+    }
     document.getElementById(`section-${section.toLowerCase()}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
@@ -61,13 +94,119 @@ function App() {
           </button>
         </div>
       </div>
-      {isExperiencePage ? (
+      {isMoreProjects ? (
+        <section className="more-projects-page section-panel">
+          <a className="back-link" href="/#section-projects">← Back to portfolio</a>
+          <p className="dialog-kicker">More work</p>
+          <h2>More projects</h2>
+          <div className="project-list more-project-list">
+            <a className="more-project-card" href="/projects/water-quality-monitor">
+              <img src={waterQualityImage} alt="Building the Smart Water Quality Monitoring system" />
+              <h3>Smart Water Quality Monitoring</h3>
+              <p>An IoT prototype that brings sensor readings, a live dashboard, and alerts together for water quality monitoring.</p>
+            </a>
+            <a className="more-project-card gandiva-card" href="/projects/gandiva">
+              <div className="gandiva-cover" aria-hidden="true">Gandiva <span>स्थिरता · अभ्यास · प्रगति</span></div>
+              <h3>Gandiva</h3>
+              <p>A local-first study companion for technical interviews and GATE preparation, with notes, practice, and progress tracking.</p>
+            </a>
+            <a className="more-project-card" href="/projects/senate-bot">
+              <img src={senateImage} alt="Senate Bot Administrator project preview" />
+              <h3>Senate Bot Administrator</h3>
+              <p>A multilingual AI assistant that helps people explore public services through natural conversation.</p>
+            </a>
+            <a className="more-project-card" href="/projects/remotefs">
+              <div className="remote-cover" aria-hidden="true">RemoteFS <span>Java RMI · Distributed Systems</span></div>
+              <h3>RemoteFS</h3>
+              <p>A remote file manager designed for safe concurrent access, data integrity, and secure file operations.</p>
+            </a>
+            <a className="more-project-card" href="/projects/dns-spoofing-detector">
+              <img src={dnsDashboard} alt="DNS Shield showing a safe domain verdict" />
+              <h3>DNS Spoofing Detector</h3>
+              <p>A cybersecurity tool that checks DNS responses for signs of spoofing and suspicious redirection.</p>
+            </a>
+          </div>
+        </section>
+      ) : isWaterQualityPage ? (
+        <article className="project-page section-panel water-quality-page">
+          <a className="back-link" href="/more-projects">← Back to more projects</a>
+          <p className="dialog-kicker">IoT · Data dashboard</p>
+          <h2>Smart Water Quality Monitoring and Alert System</h2>
+          <p className="dialog-description">This prototype gathers pH, total dissolved solids, turbidity, and temperature readings from an ESP32, then sends them to a cloud backend. A dashboard brings together recent readings, history, device status, and alerts, so the system can be explored as a complete sensor-to-dashboard workflow.</p>
+          <div className="tag-list"><span>ESP32</span><span>FastAPI</span><span>React + TypeScript</span><span>Supabase PostgreSQL</span><span>Random Forest</span><span>WebSockets</span></div>
+          <p className="experience-page-copy">The ESP32 sends readings every 30 seconds. FastAPI validates and stores them, evaluates configurable thresholds, and passes the latest data to the dashboard through REST and WebSocket updates. A Random Forest model classifies readings as Good, Moderate, or Poor using the supplied dataset; a Poor prediction can create a dashboard alert and trigger an email request.</p>
+          <div className="dialog-links"><a href="https://github.com/vikas-shirsath/water-quality-monitor" target="_blank" rel="noreferrer">GitHub repository ↗</a></div>
+          <div className="water-demo"><div className="experience-embed-heading"><h3>Live dashboard</h3><a href="https://hydroliq.vercel.app/" target="_blank" rel="noreferrer">Open demo ↗</a></div><iframe src="https://hydroliq.vercel.app/" title="Smart Water Quality Monitoring live dashboard" loading="lazy" /></div>
+          <div className="architecture">
+            <h3>System architecture</h3>
+            <img className="architecture-image" src={waterQualityArchitecture} alt="Water sensors send readings through ESP32 firmware to a FastAPI backend on Render. The backend connects to Supabase PostgreSQL, a React and TypeScript dashboard on Vercel, and Brevo for email alerts. A Random Forest model is trained from a CSV dataset and loaded by the backend." />
+          </div>
+          <img className="water-project-photo" src={waterQualityImage} alt="Working on the ESP32 water quality monitoring project" />
+          <p className="water-note">This is an educational prototype, not a drinking-water safety test. Its model uses a limited, imbalanced dataset, and the turbidity value is currently a configured fallback because the sensor is not working. Water safety requires appropriate laboratory testing.</p>
+        </article>
+      ) : isDnsPage ? (
+        <article className="project-page section-panel dns-page">
+          <a className="back-link" href="/more-projects">← Back to more projects</a>
+          <p className="dialog-kicker">Cybersecurity · DNS</p>
+          <h2>DNS Spoofing Detector</h2>
+          <p className="dialog-description">This project checks whether a domain may be resolving to a suspicious or manipulated address. It compares DNS answers against Google, Cloudflare, and Quad9, checks trusted records, and looks for unusual patterns such as private IPs or very low TTL values.</p>
+          <p className="experience-page-copy">The checks combine into an explainable risk score, with plain-language reasons behind SAFE, SUSPICIOUS, or SPOOFED results. It is available as a Python command-line tool, a Streamlit dashboard for single and batch scans, and DNS Shield, a Chrome extension that checks pages as they load.</p>
+          <p className="experience-page-copy">The extension uses DNS-over-HTTPS for public resolver comparisons and checks the IP the browser connected to. A local attack simulator demonstrates how a forged DNS answer can redirect a visit, while keeping the exercise on the local machine.</p>
+          <div className="tag-list"><span>Python</span><span>Streamlit</span><span>Chrome Extension</span><span>DNS-over-HTTPS</span><span>SHA-256</span><span>Cybersecurity</span></div>
+          <div className="dialog-links"><a href="https://github.com/vikas-shirsath/DNS-Snoofing-detector" target="_blank" rel="noreferrer">GitHub repository ↗</a></div>
+          <div className="remotefs-gallery"><h3>DNS Shield dashboard</h3><img src={dnsDashboard} alt="DNS Shield popup showing a safe verdict, resolver comparison, observed IP, and TTL." /><h3>Detection settings</h3><img src={dnsSettings} alt="DNS Shield settings for notifications, detection sensitivity, trusted domains, and scan data." /></div>
+        </article>
+      ) : isRemoteFsPage ? (
+        <article className="project-page section-panel remotefs-page">
+          <a className="back-link" href="/more-projects">← Back to more projects</a>
+          <p className="dialog-kicker">Distributed systems · Java</p>
+          <h2>RemoteFS</h2>
+          <p className="dialog-description">RemoteFS lets multiple clients on a local network work with files stored on a central server as if they were local. A command-line client supports everyday tasks like listing, reading, writing, appending, renaming, and deleting files.</p>
+          <p className="experience-page-copy">The project focuses on what can go wrong when several people use the same files at once. Fair read/write locks coordinate access, while version checks catch stale edits before they overwrite someone else’s work. Writes are staged and moved into place atomically, so readers never see a half-written file. Renames acquire locks in a consistent order to avoid deadlocks.</p>
+          <p className="experience-page-copy">Authentication, session expiry, path validation, and an audit log add safeguards around file access. The Java 17 Maven project uses RMI and includes JUnit tests for concurrent writes, version conflicts, rename deadlocks, authentication, and path traversal.</p>
+          <div className="tag-list"><span>Java 17</span><span>Java RMI</span><span>Maven</span><span>Concurrency</span><span>JUnit 5</span></div>
+          <div className="dialog-links"><a href="https://github.com/vikas-shirsath/RemoteFS" target="_blank" rel="noreferrer">GitHub repository ↗</a></div>
+          <div className="remotefs-flow"><span>CLI client</span><b>RMI</b><span>File service</span><b>locks · versions · validation</b><span>Server files</span></div>
+          <div className="remotefs-gallery">
+            <h3>Sequence diagram</h3>
+            <img src={remotefsSequence} alt="RemoteFS write sequence from client through RMI, authentication, path validation, version checking, file locking, and atomic filesystem write." />
+            <h3>Remote file operations</h3>
+            <img src={remotefsTerminalOne} alt="RemoteFS terminal showing login, directory creation, append, read, and file metadata commands." />
+            <img src={remotefsTerminalTwo} alt="RemoteFS terminal showing file listing and reading a remote Maven project file." />
+            <img src={remotefsTerminalThree} alt="RemoteFS terminal showing file rename, delete behavior, and successful Maven build." />
+          </div>
+        </article>
+      ) : isGandivaPage ? (
+        <article className="project-page section-panel gandiva-page">
+          <a className="back-link" href="/more-projects">← Back to more projects</a>
+          <p className="dialog-kicker">Study · Practice · Progress</p>
+          <h2>Gandiva</h2>
+          <p className="dialog-description">Gandiva is a local-first study companion for computer science students preparing for technical placements and GATE. It brings structured notes, interactive practice, and a simple progress tracker together in one distraction-free place.</p>
+          <p className="experience-page-copy">You can move between core topics like Java, operating systems, databases, algorithms, networks, and system design. Short quizzes and workplace scenarios make it easy to check your understanding, while interview questions help you practice explaining what you know.</p>
+          <p className="experience-page-copy">Your progress stays in your browser, so there is no account or backend to set up. You can track topics, switch between light and dark themes, and export or import your progress when you want to back it up or move devices.</p>
+          <div className="tag-list"><span>React</span><span>TypeScript</span><span>Vite</span><span>localStorage</span><span>Markdown</span></div>
+          <div className="dialog-links"><a href="https://github.com/vikas-shirsath/placement_prep" target="_blank" rel="noreferrer">GitHub repository ↗</a></div>
+          <div className="water-demo"><div className="experience-embed-heading"><h3>Live app</h3><a href="https://gandivandtunir.vercel.app/" target="_blank" rel="noreferrer">Open demo ↗</a></div><iframe src="https://gandivandtunir.vercel.app/" title="Gandiva study application" loading="lazy" /></div>
+        </article>
+      ) : isSenatePage ? (
+        <article className="project-page section-panel senate-page">
+          <a className="back-link" href="/more-projects">← Back to more projects</a>
+          <p className="dialog-kicker">Civic technology · ChatOps</p>
+          <h2>Senate Bot Administrator</h2>
+          <p className="dialog-description">Senate Bot is a conversational guide to government services. People can ask questions in English, Hindi, Marathi, or Telugu and get help finding service information, understanding schemes, and following application requests.</p>
+          <p className="experience-page-copy">The chat experience is backed by a FastAPI service and Llama 3.1, with Supabase handling sign-in and saved conversations. When a request needs more detail, the assistant asks follow-up questions and routes it to the relevant service flow. The interface also includes service request tracking and persistent chat history, so users can return to previous conversations.</p>
+          <div className="tag-list"><span>React</span><span>FastAPI</span><span>Supabase</span><span>Ollama · Llama 3.1</span><span>Multilingual</span></div>
+          <div className="senate-gallery"><img src={senateImage} alt="Senate Bot Administrator project image" /><img src={senateImageTwo} alt="Senate Bot Administrator project image" /></div>
+          <p className="water-note">This project demonstrates service flows and integrations; some government records and grievance actions use sample or mock data rather than live government systems.</p>
+        </article>
+      ) : isExperiencePage ? (
         <article className="project-page section-panel">
           <a className="back-link" href="/#section-experience">← Back to experience</a>
           <p className="dialog-kicker">Experience · Jul 2025 — Present</p>
           <h2>Webmasters Team Lead</h2>
           <p className="dialog-description">At the Information Technology Students’ Association (ITSA) at PCCOE, I lead a six-member Webmasters team responsible for building and maintaining web experiences for the college’s IT community.</p>
           <p className="experience-page-copy">A major part of this work has been leading the build of the PRAXIS 2026 websites. I worked with the team to bring the event online, coordinate implementation, and deliver the sites for attendees. The official ITSA website is also available below.</p>
+          <div className="dialog-links"><a href="https://github.com/vikas-shirsath/PRAXIS-2026" target="_blank" rel="noreferrer">PRAXIS GitHub repository ↗</a></div>
           <div className="experience-embeds">
             <h3>Websites I helped build</h3>
             <article className="experience-embed">
