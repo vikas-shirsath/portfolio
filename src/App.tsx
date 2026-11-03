@@ -13,6 +13,7 @@ import remotefsTerminalThree from './assets/remotefs-terminal-3.png'
 import remotefsSequence from './assets/remotefs-sequence.png'
 import dnsDashboard from './assets/dns-shield-dashboard.png'
 import dnsSettings from './assets/dns-shield-settings.png'
+import dnsOverview from './assets/dns-spoofing-overview.png'
 
 type Section = 'Intro' | 'Projects' | 'Experience' | 'Skills' | 'More projects'
 
@@ -87,6 +88,7 @@ function App() {
       <div className="top-bar">
         <span className="top-bar-label">Portfolio / 2026</span>
         <div className="top-actions">
+          <a className="resume-button" href="https://github.com/vikas-shirsath" target="_blank" rel="noreferrer">GitHub ↗</a>
           <a className="resume-button" href={resume} download="Vikas-Shirsath-Resume.pdf">resume ↓</a>
           <button className="theme-toggle" type="button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
             <span aria-hidden="true">{theme === 'light' ? '◐' : '☼'}</span>
@@ -121,7 +123,7 @@ function App() {
               <p>A remote file manager designed for safe concurrent access, data integrity, and secure file operations.</p>
             </a>
             <a className="more-project-card" href="/projects/dns-spoofing-detector">
-              <img src={dnsDashboard} alt="DNS Shield showing a safe domain verdict" />
+              <img src={dnsOverview} alt="Diagram showing how DNS spoofing redirects a user from a real website to a fake website." />
               <h3>DNS Spoofing Detector</h3>
               <p>A cybersecurity tool that checks DNS responses for signs of spoofing and suspicious redirection.</p>
             </a>
