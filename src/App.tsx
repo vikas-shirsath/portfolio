@@ -16,6 +16,7 @@ function App() {
   const sections: Section[] = ['Intro', 'Projects', 'Experience', 'Skills']
   const projectId = window.location.pathname.split('/').filter(Boolean)[1]
   const selectedProject = projects.find((project) => project.id === projectId)
+  const isExperiencePage = window.location.pathname === '/experience/webmasters-team-lead'
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -60,7 +61,26 @@ function App() {
           </button>
         </div>
       </div>
-      {selectedProject ? (
+      {isExperiencePage ? (
+        <article className="project-page section-panel">
+          <a className="back-link" href="/#section-experience">← Back to experience</a>
+          <p className="dialog-kicker">Experience · Jul 2025 — Present</p>
+          <h2>Webmasters Team Lead</h2>
+          <p className="dialog-description">At the Information Technology Students’ Association (ITSA) at PCCOE, I lead a six-member Webmasters team responsible for building and maintaining web experiences for the college’s IT community.</p>
+          <p className="experience-page-copy">A major part of this work has been leading the build of the PRAXIS 2026 websites. I worked with the team to bring the event online, coordinate implementation, and deliver the sites for attendees. The official ITSA website is also available below.</p>
+          <div className="experience-embeds">
+            <h3>Websites I helped build</h3>
+            <article className="experience-embed">
+              <div className="experience-embed-heading"><h4>PRAXIS 2026</h4><a href="https://praxis-2026.vercel.app/" target="_blank" rel="noreferrer">Open site ↗</a></div>
+              <iframe src="https://praxis-2026.vercel.app/" title="PRAXIS 2026 website" loading="lazy" />
+            </article>
+            <article className="experience-embed">
+              <div className="experience-embed-heading"><h4>ITSA Official website</h4><a href="https://praxis2026.online/" target="_blank" rel="noreferrer">Open site ↗</a></div>
+              <iframe src="https://praxis2026.online/" title="ITSA official website" loading="lazy" />
+            </article>
+          </div>
+        </article>
+      ) : selectedProject ? (
         <article className="project-page section-panel">
           <a className="back-link" href="/">← Back to portfolio</a>
           <p className="dialog-kicker">Selected work</p>
@@ -103,6 +123,11 @@ function App() {
           <div className="section-content">
             <section className="content-section" id="section-intro" aria-label="Introduction">
                 <Intro />
+                <article className="experience-item education intro-education">
+                  <div><h2>B.Tech, Information Technology</h2><p className="muted">Pimpri-Chinchwad College of Engineering</p></div>
+                  <p className="period">2023 — 2027</p>
+                  <p>Coursework includes Object-Oriented Programming, Data Structures & Algorithms, DBMS, and Computer Networks.</p>
+                </article>
             </section>
 
             <section className="content-section" id="section-projects" aria-label="Projects">
@@ -120,13 +145,12 @@ function App() {
                     <div><h2>{item.role}</h2><p className="muted">{item.organisation}</p></div>
                     <p className="period">{item.period}</p>
                     <p>{item.detail}</p>
+                    <a className="text-link" href="/experience/webmasters-team-lead">More about this experience →</a>
+                    <div className="experience-links" aria-label="PRAXIS 2026 websites">
+                      {item.websites?.map((site) => <a key={site.url} href={site.url} target="_blank" rel="noreferrer">{site.label} ↗</a>)}
+                    </div>
                   </article>
                 ))}
-                <article className="experience-item education">
-                  <div><h2>B.Tech, Information Technology</h2><p className="muted">Pimpri-Chinchwad College of Engineering</p></div>
-                  <p className="period">2023 — 2027</p>
-                  <p>Coursework includes Object-Oriented Programming, Data Structures & Algorithms, DBMS, and Computer Networks.</p>
-                </article>
               </div>
             </section>
 

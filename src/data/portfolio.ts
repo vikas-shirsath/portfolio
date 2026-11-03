@@ -58,7 +58,11 @@ export const experience = [
     role: 'Webmasters Team Lead',
     organisation: 'Information Technology Students’ Association, PCCOE',
     period: 'Jul 2025 — Present',
-    detail: 'Leading a six-person team that designs and maintains web platforms for 1,000+ active users, including a high-traffic event website with uninterrupted uptime.',
+    detail: 'Leading a six-person team building and maintaining web platforms for the PCCOE IT community. As team lead, I helped build the PRAXIS 2026 event websites, bringing the event experience online for attendees and supporting the team through delivery.',
+    websites: [
+      { label: 'PRAXIS 2026 · Vercel', url: 'https://praxis-2026.vercel.app/' },
+      { label: 'ITSA Official website', url: 'https://praxis2026.online/' },
+    ],
   },
 ]
 
