@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import { resume } from '../data/portfolio'
 
 function puneTime() {
@@ -9,13 +9,13 @@ function puneTime() {
   }).format(new Date())
 }
 
-export function SiteFooter() {
-  const [time, setTime] = useState(puneTime)
+function subscribeToClock(update: () => void) {
+  const interval = window.setInterval(update, 30_000)
+  return () => window.clearInterval(interval)
+}
 
-  useEffect(() => {
-    const interval = window.setInterval(() => setTime(puneTime()), 30_000)
-    return () => window.clearInterval(interval)
-  }, [])
+export function SiteFooter() {
+  const time = useSyncExternalStore(subscribeToClock, puneTime, () => '--:--')
 
   return (
     <footer className="site-footer">

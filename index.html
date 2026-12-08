@@ -4,9 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fbfaf7" />
-    <meta name="description" content="Portfolio of Vikas Shirsath, an IT student and full-stack developer based in Pune." />
+    <link rel="icon" type="image/jpeg" href="/images/vikas-shirsath.jpeg" />
 
-    <link rel="icon" type="image/svg+xml" href="./src/assets/vikas-profile.jpeg" />
+    <script>
+      try {
+        const theme = localStorage.getItem('portfolio-theme')
+        if (theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.dataset.theme = 'dark'
+        }
+      } catch {
+        // Keep the default theme if browser settings block local storage.
+      }
+    </script>
 
     <title>Vikas Shirsath</title>
   </head>

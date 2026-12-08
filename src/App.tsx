@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Intro } from './components/Intro'
 import { ProjectCard } from './components/ProjectCard'
 import { SiteFooter } from './components/SiteFooter'
 import { experience, projects, resume, skills } from './data/portfolio'
-import waterQualityImage from './assets/water-quality-project.png'
 import waterQualityArchitecture from './assets/water-quality-architecture.png'
 import senateImage from '../project_info/RIPIS_image1.png'
 import senateImageTwo from '../project_info/RIPIS_image2.png'
@@ -15,38 +14,57 @@ import dnsDashboard from './assets/dns-shield-dashboard.png'
 import dnsSettings from './assets/dns-shield-settings.png'
 import dnsOverview from './assets/dns-spoofing-overview.png'
 
-type Section = 'Intro' | 'Projects' | 'Experience' | 'Skills' | 'More projects'
+const sections = ['Intro', 'Projects', 'Experience', 'Skills'] as const
+type Section = (typeof sections)[number]
+const themeQuery = '(prefers-color-scheme: dark)'
+const waterQualityImage = '/images/vikas-shirsath.png'
 
-function App() {
+function subscribeToTheme(onChange: () => void) {
+  const preference = window.matchMedia(themeQuery)
+  preference.addEventListener('change', onChange)
+  window.addEventListener('portfolio-theme-change', onChange)
+  return () => {
+    preference.removeEventListener('change', onChange)
+    window.removeEventListener('portfolio-theme-change', onChange)
+  }
+}
+
+function getTheme() {
+  const saved = window.localStorage.getItem('portfolio-theme')
+  if (saved === 'light' || saved === 'dark') return saved
+  return window.matchMedia(themeQuery).matches ? 'dark' : 'light'
+}
+
+function App({ pathname }: { pathname: string }) {
   const [activeSection, setActiveSection] = useState<Section>('Intro')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    const savedTheme = window.localStorage.getItem('portfolio-theme')
-    if (savedTheme === 'dark' || savedTheme === 'light') return savedTheme
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  })
-  const sections: Section[] = ['Intro', 'Projects', 'Experience', 'Skills', 'More projects']
-  const projectId = window.location.pathname.split('/').filter(Boolean)[1]
+  const theme = useSyncExternalStore(subscribeToTheme, getTheme, () => 'light')
+  const path = pathname.replace(/\/+$/, '') || '/'
+  const projectId = /^\/projects\/([^/]+)$/.exec(path)?.[1]
   const selectedProject = projects.find((project) => project.id === projectId)
-  const isExperiencePage = window.location.pathname === '/experience/webmasters-team-lead'
-  const isMoreProjects = window.location.pathname === '/more-projects'
-  const isWaterQualityPage = window.location.pathname === '/projects/water-quality-monitor'
-  const isGandivaPage = window.location.pathname === '/projects/gandiva'
-  const isSenatePage = window.location.pathname === '/projects/senate-bot'
-  const isRemoteFsPage = window.location.pathname === '/projects/remotefs'
-  const isDnsPage = window.location.pathname === '/projects/dns-spoofing-detector'
+  const isExperiencePage = path === '/experience/webmasters-team-lead'
+  const isMoreProjects = path === '/more-projects'
+  const isWaterQualityPage = path === '/projects/water-quality-monitor'
+  const isGandivaPage = path === '/projects/gandiva'
+  const isSenatePage = path === '/projects/senate-bot'
+  const isRemoteFsPage = path === '/projects/remotefs'
+  const isDnsPage = path === '/projects/dns-spoofing-detector'
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    window.localStorage.setItem('portfolio-theme', theme)
   }, [theme])
+
+  const toggleTheme = () => {
+    window.localStorage.setItem('portfolio-theme', theme === 'light' ? 'dark' : 'light')
+    window.dispatchEvent(new Event('portfolio-theme-change'))
+  }
 
   useEffect(() => {
     if (selectedProject) return
     const updateActiveSection = () => {
-      const panels = (sections.filter((section) => section !== 'More projects') as Exclude<Section, 'More projects'>[])
+      const panels = sections
         .map((section) => ({ section, element: document.getElementById(`section-${section.toLowerCase()}`) }))
-        .filter((item): item is { section: Exclude<Section, 'More projects'>; element: HTMLElement } => item.element !== null)
+        .filter((item): item is { section: Section; element: HTMLElement } => item.element !== null)
       if (!panels.length) return
 
       const marker = window.innerHeight * 0.34
@@ -61,7 +79,7 @@ function App() {
       window.removeEventListener('scroll', updateActiveSection)
       window.removeEventListener('resize', updateActiveSection)
     }
-  }, [selectedProject, sections])
+  }, [selectedProject])
 
   useEffect(() => {
     const skillsPanel = document.querySelector('#section-skills .skill-list')
@@ -77,10 +95,6 @@ function App() {
   }, [isMoreProjects, isExperiencePage, isWaterQualityPage, isGandivaPage, isSenatePage, isRemoteFsPage])
 
   const scrollToSection = (section: Section) => {
-    if (section === 'More projects') {
-      window.location.href = '/more-projects'
-      return
-    }
     setMobileNavOpen(false)
     document.getElementById(`section-${section.toLowerCase()}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
@@ -92,7 +106,7 @@ function App() {
         <div className="top-actions">
           <a className="resume-button" href="https://github.com/vikas-shirsath" target="_blank" rel="noreferrer">GitHub ↗</a>
           <a className="resume-button" href={resume} download="Vikas-Shirsath-Resume.pdf">resume ↓</a>
-          <button className="theme-toggle" type="button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
+          <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
             <span aria-hidden="true">{theme === 'light' ? '◐' : '☼'}</span>
             {theme === 'light' ? 'dark' : 'light'}
           </button>
@@ -105,7 +119,7 @@ function App() {
           <h2>More projects</h2>
           <div className="project-list more-project-list">
             <a className="more-project-card" href="/projects/water-quality-monitor">
-              <img src={waterQualityImage} alt="Building the Smart Water Quality Monitoring system" />
+              <img src={waterQualityImage} alt="Vikas Shirsath building the Smart Water Quality Monitoring system" />
               <h3>Smart Water Quality Monitoring</h3>
               <p>An IoT prototype that brings sensor readings, a live dashboard, and alerts together for water quality monitoring.</p>
             </a>
@@ -145,7 +159,7 @@ function App() {
             <h3>System architecture</h3>
             <img className="architecture-image" src={waterQualityArchitecture} alt="Water sensors send readings through ESP32 firmware to a FastAPI backend on Render. The backend connects to Supabase PostgreSQL, a React and TypeScript dashboard on Vercel, and Brevo for email alerts. A Random Forest model is trained from a CSV dataset and loaded by the backend." />
           </div>
-          <img className="water-project-photo" src={waterQualityImage} alt="Working on the ESP32 water quality monitoring project" />
+          <img className="water-project-photo" src={waterQualityImage} alt="Vikas Shirsath working on the ESP32 water quality monitoring project" />
           <p className="water-note">This is an educational prototype, not a drinking-water safety test. Its model uses a limited, imbalanced dataset, and the turbidity value is currently a configured fallback because the sensor is not working. Water safety requires appropriate laboratory testing.</p>
         </article>
       ) : isDnsPage ? (
@@ -266,6 +280,7 @@ function App() {
                   {section}
                 </button>
               ))}
+              <a className="tab" href="/more-projects">More projects</a>
             </div>
           </nav>
 
