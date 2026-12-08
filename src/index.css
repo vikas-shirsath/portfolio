@@ -61,6 +61,19 @@ h1 { font-family: 'Italianno', cursive; font-size: 54px; font-weight: 400; line-
 }
 .tab:hover, .tab:focus-visible { color: var(--ink); background: var(--surface); }
 a.tab { text-decoration: none; }
+.tab.more-projects-tab {
+  gap: 8px;
+  margin-inline-start: auto;
+  color: var(--page);
+  background: var(--strong);
+  font-weight: 600;
+}
+.tab.more-projects-tab:hover, .tab.more-projects-tab:focus-visible {
+  color: var(--page);
+  background: var(--body);
+}
+.more-projects-tab span { transition: transform .2s ease; }
+.more-projects-tab:hover span, .more-projects-tab:focus-visible span { transform: translateX(2px); }
 .tab.is-active { color: var(--strong); background: var(--tab-active); }
 .tab.is-active::after { position: absolute; right: 12px; bottom: 4px; left: 12px; height: 2px; border-radius: 2px; content: ''; background: currentColor; }
 .section-content { min-width: 0; }
@@ -206,6 +219,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--muted); outline
   }
   .mobile-open .tab-links { visibility: visible; opacity: 1; transform: translateY(0); }
   .tab { justify-content: flex-start; padding-inline: 10px; font-size: 15px; }
+  .tab.more-projects-tab { justify-content: space-between; margin-inline-start: 0; }
   .tab.is-active::after { inset: 8px auto 8px 0; width: 2px; height: auto; }
   .project-dialog { padding: 36px 21px 23px; }
   .site-footer { align-items: flex-start; flex-direction: column; }

@@ -304,7 +304,9 @@ function App({ pathname }: { pathname: string }) {
                   {section}
                 </button>
               ))}
-              <a className="tab" href="/more-projects">More projects</a>
+              <a className="tab more-projects-tab" href="/more-projects">
+                More projects <span aria-hidden="true">→</span>
+              </a>
             </div>
           </nav>
 
