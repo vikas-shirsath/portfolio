@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Intro } from './components/Intro'
 import { ProjectCard } from './components/ProjectCard'
 import { SiteFooter } from './components/SiteFooter'
@@ -38,6 +38,7 @@ function getTheme() {
 function App({ pathname }: { pathname: string }) {
   const [activeSection, setActiveSection] = useState<Section>('Intro')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const mobileMenuToggle = useRef<HTMLButtonElement>(null)
   const theme = useSyncExternalStore(subscribeToTheme, getTheme, () => 'light')
   const path = pathname.replace(/\/+$/, '') || '/'
   const projectId = /^\/projects\/([^/]+)$/.exec(path)?.[1]
@@ -67,6 +68,12 @@ function App({ pathname }: { pathname: string }) {
         .filter((item): item is { section: Section; element: HTMLElement } => item.element !== null)
       if (!panels.length) return
 
+      const pageHeight = document.documentElement.scrollHeight
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= pageHeight - 2) {
+        setActiveSection(panels[panels.length - 1].section)
+        return
+      }
+
       const marker = window.innerHeight * 0.34
       const current = [...panels].reverse().find(({ element }) => element.getBoundingClientRect().top <= marker)
       setActiveSection(current?.section ?? panels[0].section)
@@ -95,8 +102,9 @@ function App({ pathname }: { pathname: string }) {
   }, [isMoreProjects, isExperiencePage, isWaterQualityPage, isGandivaPage, isSenatePage, isRemoteFsPage])
 
   const scrollToSection = (section: Section) => {
+    if (mobileNavOpen) mobileMenuToggle.current?.focus({ preventScroll: true })
     setMobileNavOpen(false)
-    document.getElementById(`section-${section.toLowerCase()}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById(`section-${section.toLowerCase()}`)?.scrollIntoView({ block: 'start' })
   }
 
   return (
@@ -262,13 +270,29 @@ function App({ pathname }: { pathname: string }) {
       ) : projectId ? (
         <section className="project-page"><a className="back-link" href="/">← Back to portfolio</a><h2>Project not found</h2></section>
       ) : <>
-      <div className="section-layout">
-          <nav className={mobileNavOpen ? 'tabs mobile-open' : 'tabs'} aria-label="Jump to section">
-            <button className="mobile-menu-toggle" type="button" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(!mobileNavOpen)}>
+          <nav
+            className={mobileNavOpen ? 'tabs mobile-open' : 'tabs'}
+            aria-label="Jump to section"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && mobileNavOpen) {
+                setMobileNavOpen(false)
+                mobileMenuToggle.current?.focus({ preventScroll: true })
+              }
+            }}
+          >
+            <button
+              ref={mobileMenuToggle}
+              className="mobile-menu-toggle"
+              type="button"
+              aria-controls="portfolio-navigation"
+              aria-expanded={mobileNavOpen}
+              aria-label={`Section menu, current section: ${activeSection}`}
+              onClick={() => setMobileNavOpen((open) => !open)}
+            >
               <span className="burger-icon" aria-hidden="true"><i /><i /><i /></span>
               <span>{activeSection}</span>
             </button>
-            <div className="tab-links">
+            <div className="tab-links" id="portfolio-navigation">
               {sections.map((section) => (
                 <button
                   key={section}
@@ -326,7 +350,6 @@ function App({ pathname }: { pathname: string }) {
             </section>
             <SiteFooter />
           </div>
-        </div>
       </>}
     </main>
   )
